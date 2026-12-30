@@ -4,7 +4,6 @@ import { getBpmnXml, queryElementInstanceByParent, queryIncidentByJob, queryInci
 
 const MARKER_STYLE = "viewer-marker-"
 
-
 /**
  * Collects markers for the given element instances - e.g. "viewer-marker-STARTED".
  * 
@@ -34,7 +33,7 @@ function collectMarkers(elementInstances) {
   }
 
   return elementInstances.reduce((results, elementInstance) => {
-    const { bpmnElementId, bpmnElementType, job, state, task } = elementInstance
+    const { bpmnElementId, bpmnElementType, job, state, task, userTask } = elementInstance
     if (bpmnElementType == "PROCESS") {
       return results // exclude process
     }
@@ -51,6 +50,8 @@ function collectMarkers(elementInstances) {
       results[bpmnElementId] = MARKER_STYLE + "work-" + job.state
     } else if (task) {
       results[bpmnElementId] = MARKER_STYLE + "work-" + task.state
+    } else if (userTask) {
+      results[bpmnElementId] = MARKER_STYLE + "user-task-" + userTask.state
     } else if (bpmnElementType == "CALL_ACTIVITY" && state == "STARTED") {
       results[bpmnElementId] = MARKER_STYLE + "call-activity-" + state
     } else {
@@ -81,12 +82,14 @@ function onElementClick(event) {
     return
   }
 
-  const { job, task } = elementInstance
-  if ((job || task) && operations.isLatest()) {
+  const { job, task, userTask } = elementInstance
+  if ((job || task || userTask) && operations.isLatest()) {
     if (job) {
       onJobClicked(job)
-    } else {
+    } else if (task) {
       onTaskClicked(task)
+    } else {
+      onUserTaskClicked(userTask)
     }
     return
   } 
@@ -154,6 +157,19 @@ function onTaskClicked(task) {
     operation.data.time = task.dueAt
     operations.patch(index, operation)
   }
+}
+
+function onUserTaskClicked(task) {
+  // ensure latest operation is selected
+  const index = operations.size() - 1
+  operations.setSelected(index)
+
+  const { id, revision } = task
+
+  const operation =  newOperation("UpdateUserTask")
+  operation.data.id = id
+  operation.data.revision = revision
+  operations.patch(index, operation)
 }
 
 /**

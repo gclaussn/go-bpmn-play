@@ -118,6 +118,19 @@ function executeRequest(request, onSuccess, onError) {
     }
   }
 
+  const userTasks = _queryUserTasks(criteria)
+  const latestUserTasks = userTasks.reduce((results, userTask) => {
+    results[userTask.elementInstanceId] = userTask
+    return results
+  }, {})
+
+  for (const [elementInstanceId, userTask] of Object.entries(latestUserTasks)) {
+    if (_isRelevantUserTaskState(userTask.state)) {
+      const elementInstance = _findElementInstance(elementInstances, elementInstanceId)
+      elementInstance.userTask = userTask
+    }
+  }
+
   operations.patch(selectedIndex, {
     elementInstances: elementInstances,
     jobs: jobs,
@@ -279,6 +292,7 @@ const _queryElements = _query.bind(this, "elements")
 const _queryElementInstances = _query.bind(this, "element-instances")
 const _queryJobs = _query.bind(this, "jobs")
 const _queryTasks = _query.bind(this, "tasks")
+const _queryUserTasks = _query.bind(this, "user-tasks")
 
 function _newData(component) {
   const partition = processInstance.getPartition()
@@ -397,6 +411,10 @@ function _findElementInstance(elementInstances, id) {
       end = i - 1
     }
   }
+}
+
+function _isRelevantUserTaskState(state) {
+  return state == "STARTED"
 }
 
 function _isRelevantWorkState(state) {

@@ -69,6 +69,15 @@ describe("bpmn-viewer", () => {
       assert.equal(results["a"], "viewer-marker-work-CREATED")
     })
 
+    it("should mark user task", () => {
+      const results = collectMarkers([
+        {bpmnElementId: "a", bpmnElementType: "USER_TASK", state: "STARTED", userTask: {state: "STARTED"}},
+      ])
+
+      assert.equal(Object.keys(results).length, 1)
+      assert.equal(results["a"], "viewer-marker-user-task-STARTED")
+    })
+
     it("should use a special style for started call activities", () => {
       const results = collectMarkers([
         {bpmnElementId: "a", bpmnElementType: "CALL_ACTIVITY", state: "CREATED"},

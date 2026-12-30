@@ -16,6 +16,7 @@ const common = [
   "SendMessage",
   "SendSignal",
   "SetTime",
+  "UpdateUserTask",
 ]
 
 function newSection(label) {
