@@ -2,12 +2,12 @@
 import { onMounted, watch } from "vue"
 
 import { bpmnProcessId, bpmnXml, bpmnXmlError, operations, processInstance } from "../state.js"
-import { navigateToChild, update } from "./bpmn-viewer.js"
+import { onElementClick, update } from "./bpmn-viewer.js"
 
 let canvas
 let overlays
 
-// markers mark element instances of certain states
+// markers mark element instances of certain states, jobs and tasks
 let markers
 
 async function create() {
@@ -54,7 +54,7 @@ async function create() {
 
   // register handler for navigation to child process instance
   const eventBus = viewer.get("eventBus")
-  eventBus.on("element.click", navigateToChild)
+  eventBus.on("element.click", onElementClick)
 }
 
 // create initial viewer

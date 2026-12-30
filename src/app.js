@@ -90,10 +90,38 @@ function executeRequest(request, onSuccess, onError) {
     processInstanceId: id
   }
 
+  const elementInstances = _queryElementInstances(criteria)
+  
+  const jobs = _queryJobs(criteria)
+  const latestJobs = jobs.reduce((results, job) => {
+    results[job.elementInstanceId] = job
+    return results
+  }, {})
+
+  for (const [elementInstanceId, job] of Object.entries(latestJobs)) {
+    if (_isRelevantWorkState(job.state)) {
+      const elementInstance = _findElementInstance(elementInstances, elementInstanceId)
+      elementInstance.job = job
+    }
+  }
+
+  const tasks = _queryTasks(criteria)
+  const latestTasks = tasks.reduce((results, task) => {
+    results[task.elementInstanceId] = task
+    return results
+  }, {})
+
+  for (const [elementInstanceId, task] of Object.entries(latestTasks)) {
+    if (_isRelevantWorkState(task.state)) {
+      const elementInstance = _findElementInstance(elementInstances, elementInstanceId)
+      elementInstance.task = task
+    }
+  }
+
   operations.patch(selectedIndex, {
-    elementInstances: _queryElementInstances(criteria),
-    jobs: _queryJobs(criteria),
-    tasks: _queryTasks(criteria)
+    elementInstances: elementInstances,
+    jobs: jobs,
+    tasks: tasks
   })
 }
 
@@ -354,4 +382,23 @@ function _newData(component) {
   } else {
     return {}
   }
+}
+
+function _findElementInstance(elementInstances, id) {
+  let start = 0, end = elementInstances.length - 1
+
+  while (start <= end) {
+    let i = Math.floor((start + end) / 2)
+    if (elementInstances[i].id == id) {
+      return elementInstances[i]
+    } else if (elementInstances[i].id < id) {
+      start = i + 1
+    } else {
+      end = i - 1
+    }
+  }
+}
+
+function _isRelevantWorkState(state) {
+  return state == "CREATED" || state == "DUE" || state == "LOCKED" || state == "CAUSED_INCIDENT"
 }

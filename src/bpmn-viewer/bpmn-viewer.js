@@ -4,59 +4,6 @@ import { getBpmnXml, queryElementInstanceByParent, queryIncidentByJob, queryInci
 
 const MARKER_STYLE = "viewer-marker-"
 
-const OVERLAY_CLASS = "viewer-annotation inline-block rounded-full border-1 "
-const OVERLAY_CLICKABLE_CLASS = OVERLAY_CLASS + "cursor-pointer hover:border-2 "
-
-const OVERLAY_STYLES = {
-  "CAUSED_INCIDENT": "bg-red-300",
-  "CREATED": "bg-gray-300",
-  "DUE": "bg-yellow-200",
-  "LOCKED": "bg-cyan-200"
-}
-
-const OVERLAY_CLICKABLE_STYLES = {
-  "CAUSED_INCIDENT": "bg-red-300 hover:bg-red-400",
-  "CREATED": "bg-gray-300 hover:bg-gray-400",
-  "DUE": "bg-yellow-200 hover:bg-yellow-300",
-  "LOCKED": "bg-cyan-200 hover:bg-cyan-300"
-}
-
-// work stats that should be shown in the overlay
-const OVERLAY_WORK_STATES = new Set([
-  "CAUSED_INCIDENT",
-  "CREATED",
-  "DUE",
-  "LOCKED",
-])
-
-/**
- * Collects annotations for jobs that should be shown in the overlay.
- * 
- * @param {Array} jobs The operation's jobs.
- * @returns A mapping between BPMN element ID and annotation.
- */
-function collectJobs(jobs) {
-  if (!jobs) {
-    return {}
-  }
-
-  return jobs.reduce((results, job) => {
-    const { bpmnElementId, id, partition, state, type } = job
-
-    if (!OVERLAY_WORK_STATES.has(state)) {
-      delete results[bpmnElementId]
-      return results
-    }
-
-    results[bpmnElementId] = {
-      job: job,
-      style: OVERLAY_STYLES[state],
-      title: `Job ${partition}/${id}, Type: ${type}, State: ${state}`,
-    }
-
-    return results
-  }, {})
-}
 
 /**
  * Collects markers for the given element instances - e.g. "viewer-marker-STARTED".
@@ -69,7 +16,7 @@ function collectMarkers(elementInstances) {
     return {}
   }
 
-  if (_isEnded(elementInstances)) { // if process instance is ended
+  if (_isProcessInstanceEnded(elementInstances)) {
     const results = {}
 
     for (let i = 1; i < elementInstances.length; i++) {
@@ -87,7 +34,7 @@ function collectMarkers(elementInstances) {
   }
 
   return elementInstances.reduce((results, elementInstance) => {
-    const { bpmnElementId, bpmnElementType, state } = elementInstance
+    const { bpmnElementId, bpmnElementType, job, state, task } = elementInstance
     if (bpmnElementType == "PROCESS") {
       return results // exclude process
     }
@@ -100,7 +47,11 @@ function collectMarkers(elementInstances) {
       return results // exclude sub-process that is not in state CREATED
     }
 
-    if (bpmnElementType == "CALL_ACTIVITY" && state == "STARTED") {
+    if (job) {
+      results[bpmnElementId] = MARKER_STYLE + "work-" + job.state
+    } else if (task) {
+      results[bpmnElementId] = MARKER_STYLE + "work-" + task.state
+    } else if (bpmnElementType == "CALL_ACTIVITY" && state == "STARTED") {
       results[bpmnElementId] = MARKER_STYLE + "call-activity-" + state
     } else {
       results[bpmnElementId] = MARKER_STYLE + state
@@ -110,39 +61,8 @@ function collectMarkers(elementInstances) {
   }, {})
 }
 
-/**
- * Collects annotations for tasks that should be shown in the overlay.
- * 
- * @param {Array} jobs The operation's tasks.
- * @returns A mapping between BPMN element ID and annotation.
- */
-function collectTasks(tasks) {
-  if (!tasks) {
-    return {}
-  }
-
-  return tasks.reduce((results, task) => {
-    const { bpmnElementId, id, partition, state, type } = task
-
-    if (!OVERLAY_WORK_STATES.has(state)) {
-      delete results[bpmnElementId]
-      return results
-    }
-
-    results[bpmnElementId] = {
-      task: task,
-      title: `Task ${partition}/${id}, Type: ${type}, State: ${state}`,
-    }
-
-    return results
-  }, {})
-}
-
-function navigateToChild(event) {
+function onElementClick(event) {
   const { element } = event
-  if (element.type != "bpmn:CallActivity") {
-    return
-  }
 
   let operation = operations.getSelected()
   if (!operation.is2xx) {
@@ -161,13 +81,25 @@ function navigateToChild(event) {
     return
   }
 
-  const child = queryElementInstanceByParent(elementInstance)
-  if (!child) {
+  const { job, task } = elementInstance
+  if ((job || task) && operations.isLatest()) {
+    if (job) {
+      onJobClicked(job)
+    } else {
+      onTaskClicked(task)
+    }
     return
-  }
+  } 
 
-  bpmnXml.value = getBpmnXml(child.processId)
-  processInstance.add(child.partition, child.processInstanceId, child.processId)
+  if (element.type == "bpmn:CallActivity") {
+    const child = queryElementInstanceByParent(elementInstance)
+    if (!child) {
+      return
+    }
+
+    bpmnXml.value = getBpmnXml(child.processId)
+    processInstance.add(child.partition, child.processInstanceId, child.processId)
+  }
 }
 
 function onJobClicked(job) {
@@ -248,51 +180,14 @@ function update(canvas, overlays, markers) {
     return {}
   }
 
-  const isOverlayClickable = operations.isLatest()
-
   const elementInstances = _filterByProcessInstance(operation.elementInstances)
   const newMarkers = collectMarkers(elementInstances)
   for (const [bpmnElementId, style] of Object.entries(newMarkers)) {
     canvas.addMarker(bpmnElementId, style);
   }
 
-  if (_isEnded(operation.elementInstances)) {
+  if (_isProcessInstanceEnded(operation.elementInstances)) {
     return newMarkers
-  }
-
-  const annotations = {}
-
-  const jobs = _filterByProcessInstance(operation.jobs)
-  Object.assign(annotations, collectJobs(jobs))
-
-  const tasks = _filterByProcessInstance(operation.tasks)
-  Object.assign(annotations, collectTasks(tasks))
-
-  for (const [bpmnElementId, annotation] of Object.entries(annotations)) {
-    const element = document.createElement("div")
-    element.setAttribute("title", annotation.title)
-
-    const { job, task } = annotation
-    if (job) {
-      if (isOverlayClickable) {
-        element.setAttribute("class", OVERLAY_CLICKABLE_CLASS + OVERLAY_CLICKABLE_STYLES[job.state])
-        element.addEventListener("click", onJobClicked.bind(this, job))
-      } else {
-        element.setAttribute("class", OVERLAY_CLASS + OVERLAY_STYLES[job.state])
-      }
-    } else if (task) {
-      if (isOverlayClickable) {
-        element.setAttribute("class", OVERLAY_CLICKABLE_CLASS + OVERLAY_CLICKABLE_STYLES[task.state])
-        element.addEventListener("click", onTaskClicked.bind(this, task))
-      } else {
-        element.setAttribute("class", OVERLAY_CLASS + OVERLAY_STYLES[task.state])
-      }
-    }
-
-    overlays.add(bpmnElementId, {
-      html: element,
-      position: { left: -17, bottom: 13 }
-    })
   }
 
   overlays.show()
@@ -306,7 +201,7 @@ function update(canvas, overlays, markers) {
  * @param {Array} elementInstances The operation's element instances.
  * @returns true, if the root element instance is ended. Otherwise false.
  */
-function _isEnded(elementInstances) {
+function _isProcessInstanceEnded(elementInstances) {
   return elementInstances && elementInstances.length != 0 && elementInstances[0].endedAt
 }
 
@@ -328,11 +223,9 @@ function _filterByProcessInstance(entities) {
 }
 
 export {
-  navigateToChild,
+  onElementClick,
   update,
 
   // for testing
-  collectJobs,
   collectMarkers,
-  collectTasks,
 }
