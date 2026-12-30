@@ -150,7 +150,7 @@
           {
             "name": "timer",
             "required": true,
-            "description": "A timer defines a point in time using a time value, a CRON expression or a duration.",
+            "description": "Timer that defines a point in time.",
             "type": "object",
             "properties": [
               {

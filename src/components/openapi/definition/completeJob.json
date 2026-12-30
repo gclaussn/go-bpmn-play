@@ -21,12 +21,12 @@
     },
     {
       "name": "completion",
-      "description": "A job completion is used to complete jobs of various types.",
+      "description": "Optional completion, used to succeed a job.",
       "type": "object",
       "properties": [
         {
           "name": "calledProcess",
-          "description": "CalledProcess provides data for the creation of a child process instance.",
+          "description": "Information, needed for calling a sub-process as a child process instance. Applicable when job type is \u003ccode class='description-code'\u003eCALL_PROCESS\u003c/code\u003e.",
           "type": "object",
           "properties": [
             {
@@ -71,7 +71,7 @@
                 "properties": [
                   {
                     "name": "data",
-                    "description": "Data is used to store any data within an engine.",
+                    "description": "Variable data.",
                     "type": "object",
                     "properties": [
                       {
@@ -143,13 +143,27 @@
           "type": "string"
         },
         {
+          "name": "multiInstance",
+          "description": "Information, needed for starting a multi-instance. Applicable when job type is \u003ccode class='description-code'\u003eSTART_MULTI_INSTANCE\u003c/code\u003e.",
+          "type": "object",
+          "properties": [
+            {
+              "name": "loopCardinality",
+              "required": true,
+              "description": "Number of multi-instance activities to create.",
+              "type": "integer",
+              "format": "int32"
+            }
+          ]
+        },
+        {
           "name": "signalName",
           "description": "Name of the signal, used to subscribe or to send a signal. Applicable when job type is \u003ccode class='description-code'\u003eSUBSCRIBE_SIGNAL\u003c/code\u003e or \u003ccode class='description-code'\u003eSET_SIGNAL_NAME\u003c/code\u003e.",
           "type": "string"
         },
         {
           "name": "timer",
-          "description": "A timer defines a point in time using a time value, a CRON expression or a duration.",
+          "description": "A timer definition. Applicable when job type is \u003ccode class='description-code'\u003eSET_TIMER\u003c/code\u003e.",
           "type": "object",
           "properties": [
             {
@@ -182,12 +196,12 @@
         "properties": [
           {
             "name": "bpmnElementId",
-            "description": "ID of the BPMN element, the variable is set at.",
+            "description": "ID of the BPMN element, a variable is set at.",
             "type": "string"
           },
           {
             "name": "data",
-            "description": "Data is used to store any data within an engine.",
+            "description": "Variable data.",
             "type": "object",
             "properties": [
               {
@@ -233,7 +247,7 @@
         "properties": [
           {
             "name": "data",
-            "description": "Data is used to store any data within an engine.",
+            "description": "Variable data.",
             "type": "object",
             "properties": [
               {

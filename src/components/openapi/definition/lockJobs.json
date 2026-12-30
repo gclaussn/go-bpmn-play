@@ -23,6 +23,7 @@
     },
     {
       "name": "processIds",
+      "required": true,
       "description": "IDs of processes to include.",
       "type": "array",
       "items": {

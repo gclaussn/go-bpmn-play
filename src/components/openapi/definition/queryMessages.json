@@ -11,7 +11,7 @@
     },
     {
       "name": "excludeExpired",
-      "description": "Determines if expired messages are returned.",
+      "description": "Determines if expired messages are excluded.",
       "type": "boolean"
     },
     {

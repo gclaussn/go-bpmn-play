@@ -4,10 +4,10 @@ on:
     branches:
       - "master"
 env:
-  GO_VERSION: 1.26.3
+  GO_VERSION: 1.27.5
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
         with:
           path: dist/
   deploy:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     needs: build
     permissions:
       pages: write

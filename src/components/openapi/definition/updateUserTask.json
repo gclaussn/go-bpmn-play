@@ -41,12 +41,12 @@
         "properties": [
           {
             "name": "bpmnElementId",
-            "description": "ID of the BPMN element, the variable is set at.",
+            "description": "ID of the BPMN element, a variable is set at.",
             "type": "string"
           },
           {
             "name": "data",
-            "description": "Data is used to store any data within an engine.",
+            "description": "Variable data.",
             "type": "object",
             "properties": [
               {
@@ -97,7 +97,7 @@
         "properties": [
           {
             "name": "data",
-            "description": "Data is used to store any data within an engine.",
+            "description": "Variable data.",
             "type": "object",
             "properties": [
               {

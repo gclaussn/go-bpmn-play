@@ -4,6 +4,7 @@ import CreateProcess from "./CreateProcess.vue"
 import CreateProcessInstance from "./CreateProcessInstance.vue"
 import ExecuteTasks from "./ExecuteTasks.vue"
 import GetElementVariables from "./GetElementVariables.vue"
+import GetInfo from "./GetInfo.vue"
 import GetProcessVariables from "./GetProcessVariables.vue"
 import LockJobs from "./LockJobs.vue"
 import QueryElementInstances from "./QueryElementInstances.vue"
@@ -36,6 +37,7 @@ export const components = {
   CreateProcessInstance,
   ExecuteTasks,
   GetElementVariables,
+  GetInfo,
   GetProcessVariables,
   LockJobs,
   QueryElementInstances,
@@ -69,6 +71,7 @@ export const shortDescriptions = {
   CreateProcessInstance: "Creates a process instance from an existing process.",
   ExecuteTasks: "Locks and executes due tasks, which match the specified conditions.",
   GetElementVariables: "Gets variables of an active or ended element instance.",
+  GetInfo: "Gets information about an engine.",
   GetProcessVariables: "Gets variables of an active or ended process instance.",
   LockJobs: "Locks due jobs, which match the specified conditions.",
   QueryElementInstances: "Performs an element instance query.",
@@ -102,8 +105,9 @@ export const descriptions = {
   CreateProcessInstance: "Creates a process instance from an existing process.",
   ExecuteTasks: "Locks and executes due tasks, which match the specified conditions.<br /><br />Due tasks are normally handled by a task executor, running inside the engine. When waiting for a due task to be completed during testing, this operation must be called!",
   GetElementVariables: "Gets variables of an active or ended element instance.",
+  GetInfo: "Gets information about an engine.",
   GetProcessVariables: "Gets variables of an active or ended process instance.",
-  LockJobs: "Locks due jobs, which match the specified conditions.",
+  LockJobs: "Locks due jobs, which match the specified conditions.<br /><br />Since jobs are locked per process, at least one process ID must be specified.",
   QueryElementInstances: "Performs an element instance query.",
   QueryElements: "Performs an element query.",
   QueryIncidents: "Performs an incident query.",
@@ -135,6 +139,7 @@ export const names = {
   CreateProcessInstance: "Create process instance",
   ExecuteTasks: "Execute tasks",
   GetElementVariables: "Get element variables",
+  GetInfo: "Get info",
   GetProcessVariables: "Get process variables",
   LockJobs: "Lock jobs",
   QueryElementInstances: "Query element instances",

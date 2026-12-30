@@ -11,11 +11,12 @@ import (
 	"github.com/gclaussn/go-bpmn/http/server"
 )
 
-func New() (*Play, error) {
+func New(version string) (*Play, error) {
 	e, err := mem.New(func(o *mem.Options) {
-		o.Common.OnTaskExecutionFailure = func(task engine.Task, err error) {
+		o.OnTaskExecutionFailure = func(task engine.Task, err error) {
 			fmt.Printf("failed to execute task %s: %s", task, err.Error())
 		}
+		o.Version = version
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create mem engine: %v", err)

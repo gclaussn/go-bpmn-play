@@ -20,9 +20,12 @@
       "inPath": true
     },
     {
-      "name": "names",
-      "description": "Comma separated list of variables to include.",
-      "type": "string",
+      "name": "name",
+      "description": "Variables to include.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
       "inQuery": true
     }
   ]

@@ -87,7 +87,7 @@ func main() {
 		}
 
 		for _, queryParameter := range operation.queryParameters {
-			properties = append(properties, VueSchema{
+			schema := VueSchema{
 				Name:        queryParameter.Name,
 				Description: queryParameter.Description,
 
@@ -95,7 +95,15 @@ func main() {
 				Format: queryParameter.Format,
 
 				InQuery: true,
-			})
+			}
+
+			if queryParameter.Items != nil {
+				schema.Items = &VueSchema{
+					Type: queryParameter.Items.Type,
+				}
+			}
+
+			properties = append(properties, schema)
 		}
 
 		definition := VueDefinition{
@@ -224,6 +232,10 @@ func (g generator) mapOperations() []VueOperation {
 				queryParameters []VueParameter
 			)
 			for _, parameter := range operation.Parameters {
+				if parameter.Deprecated {
+					continue
+				}
+
 				if parameter.Reference != "" {
 					parameterId := extractId(parameter.Reference)
 
@@ -235,12 +247,20 @@ func (g generator) mapOperations() []VueOperation {
 					parameter = p
 				}
 
+				parameterSchema := parameter.Schema
+
 				vueParameter := VueParameter{
 					Name:        parameter.Name,
 					Required:    parameter.Required,
 					Description: slugDescription(parameter.Description),
-					Type:        parameter.Schema.Type,
-					Format:      parameter.Schema.Format,
+					Type:        parameterSchema.Type,
+					Format:      parameterSchema.Format,
+				}
+
+				if parameterSchema.Items != nil {
+					vueParameter.Items = &VueParameter{
+						Type: parameterSchema.Items.Type,
+					}
 				}
 
 				switch parameter.In {
@@ -320,7 +340,6 @@ func (g generator) mapSchema(id string) VueSchema {
 			referenceSchema := g.mapSchema(referenceId)
 
 			vueSchema.Type = "object"
-			vueSchema.Description = referenceSchema.Description
 			vueSchema.Properties = referenceSchema.Properties
 		}
 
@@ -482,6 +501,7 @@ type Parameter struct {
 	Description string          `yaml:"description"`
 	Required    bool            `yaml:"required"`
 	Schema      ParameterSchema `yaml:"schema"`
+	Deprecated  bool            `yaml:"deprecated"`
 
 	Reference string `yaml:"$ref"`
 }
@@ -489,6 +509,8 @@ type Parameter struct {
 type ParameterSchema struct {
 	Type   string `yaml:"type"`
 	Format string `yaml:"format"`
+
+	Items *ParameterSchema `yaml:"items"`
 }
 
 type Schema struct {
@@ -526,6 +548,8 @@ type VueParameter struct {
 	Description string
 	Type        string
 	Format      string
+
+	Items *VueParameter
 }
 
 type VueDefinition struct {

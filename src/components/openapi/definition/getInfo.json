@@ -1,0 +1,13 @@
+{
+  "id": "getInfo",
+  "method": "GET",
+  "requestUri": "/info",
+  "properties": [
+    {
+      "name": "includeProcessCache",
+      "description": "Determines if process cache information is returned.",
+      "type": "boolean",
+      "inQuery": true
+    }
+  ]
+}

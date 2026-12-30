@@ -10,10 +10,12 @@ import (
 
 var (
 	play *Play
+
+	version = "unknown-version"
 )
 
 func main() {
-	p, err := New()
+	p, err := New(version)
 	if err != nil {
 		setError(err)
 		os.Exit(1)

@@ -94,5 +94,25 @@ describe("app", () => {
 
       assert.equal(buildUri(definition, {}), "/processes/query")
     })
+
+    it("with array query parameter", () => {
+      const definition = {
+        requestUri: "/test",
+        properties: [
+          {
+            name: "name",
+            type: "array",
+            inQuery: true
+          }
+        ]
+      }
+
+      const data = {
+        name: ["a", "b", "c"]
+      }
+
+      assert.equal(buildUri(definition, data), "/test?name=a&name=b&name=c")
+      assert.equal(data.hasOwnProperty("name"), false)
+    })
   })
 })

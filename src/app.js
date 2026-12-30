@@ -10,8 +10,15 @@ function buildUri(definition, data) {
       
       delete data[property.name]
     } else if (property.inQuery && data[property.name]) {
-      query.push(property.name)
-      query.push(data[property.name])
+      if (property.type == "array") {
+        for (const value of data[property.name]) {
+          query.push(property.name)
+          query.push(value)
+        }
+      } else {
+        query.push(property.name)
+        query.push(data[property.name])
+      }
       
       delete data[property.name]
     }

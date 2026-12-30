@@ -43,7 +43,7 @@
       "description": "States to include.",
       "type": "array",
       "items": {
-        "description": "InstanceState describes possible process instance and element instance states.",
+        "description": "InstanceState describes a process instance or element instance state.",
         "type": "string"
       }
     },

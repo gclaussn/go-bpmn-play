@@ -29,7 +29,7 @@
         "properties": [
           {
             "name": "data",
-            "description": "Data is used to store any data within an engine.",
+            "description": "Variable data.",
             "type": "object",
             "properties": [
               {

@@ -11,7 +11,7 @@
     },
     {
       "name": "expirationTimer",
-      "description": "A timer defines a point in time using a time value, a CRON expression or a duration.",
+      "description": "A timer that defines when the message expires.",
       "type": "object",
       "properties": [
         {
@@ -53,7 +53,7 @@
         "properties": [
           {
             "name": "data",
-            "description": "Data is used to store any data within an engine.",
+            "description": "Variable data.",
             "type": "object",
             "properties": [
               {

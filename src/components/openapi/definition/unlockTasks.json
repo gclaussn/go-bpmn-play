@@ -20,6 +20,12 @@
       "required": true,
       "description": "Condition that restricts the tasks, to be locked by a specific engine.",
       "type": "string"
+    },
+    {
+      "name": "workerId",
+      "required": true,
+      "description": "ID of the worker that unlocked the tasks.",
+      "type": "string"
     }
   ]
 }
