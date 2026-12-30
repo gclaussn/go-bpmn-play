@@ -62,7 +62,7 @@ function last() {
     <button
       class="
         mb-3 px-3 py-1.5 border border-gray-200 text-gray-900 opacity-70 rounded-md cursor-pointer
-        hover:bg-gray-100
+        hover:bg-white
       "
       title="Show first"
       @click="first"
@@ -82,7 +82,7 @@ function last() {
     <button
       class="
         mb-3 px-3 py-1.5 border border-gray-200 text-gray-900 opacity-70 rounded-md cursor-pointer
-        hover:bg-gray-100
+        hover:bg-white
       "
       title="Show previous"
       @click="prev"
@@ -104,8 +104,8 @@ function last() {
   <div v-for="element in state.beforeElements">
     <div
       class="
-        px-4 py-2 text-center text-sm text-slate-600 border border-slate-300 transition-all shadow-sm cursor-pointer select-none
-        hover:shadow-lg
+        px-4 py-2 text-center text-sm text-slate-600 border border-slate-300 cursor-pointer select-none
+        hover:bg-white
       "
       v-on:click="operations.setSelected(element.index)"
     >
@@ -115,7 +115,7 @@ function last() {
 
   <div
     class="
-      px-4 py-2 bg-slate-800 text-center text-sm text-white border border-slate-800 transition-all shadow-sm cursor-pointer select-none
+      px-4 py-2 bg-slate-800 text-center text-sm text-white border border-slate-800 cursor-pointer select-none
     "
   >
     {{ state.element.name || "?" }}
@@ -124,8 +124,8 @@ function last() {
   <div v-for="element in state.afterElements">
     <div
       class="
-      px-4 py-2 text-center text-sm text-slate-600 border border-slate-300 transition-all shadow-sm cursor-pointer select-none
-        hover:shadow-lg
+        px-4 py-2 text-center text-sm text-slate-600 border border-slate-300 cursor-pointer select-none
+        hover:bg-white
       "
       v-on:click="operations.setSelected(element.index)"
     >
@@ -139,7 +139,7 @@ function last() {
     <button
       class="
         mt-3 px-3 py-1.5 border border-gray-200 text-gray-900 opacity-70 rounded-md transition-all cursor-pointer
-        hover:bg-gray-100
+        hover:bg-white
       "
       title="Show next"
       @click="next"
@@ -159,7 +159,7 @@ function last() {
     <button
       class="
         mt-3 px-3 py-1.5 border border-gray-200 text-gray-900 opacity-70 rounded-md transition-all cursor-pointer
-        hover:bg-gray-100
+        hover:bg-white
       "
       title="Show last"
       @click="last"

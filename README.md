@@ -58,6 +58,8 @@ bash ./.github/workflows/build.sh
 
 ## Release
 
+- Update `GO_VERSION` in [publish.yml](.github/workflows/publish.yml)
+- Update go version in [go.mod](go.mod) 
 - Update `github.com/gclaussn/go-bpmn` version in [go.mod](go.mod)
 - Run `go mod download`
 - Run `go mod tidy`

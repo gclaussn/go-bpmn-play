@@ -107,7 +107,7 @@ const operation = computed(() => {
       </button>
     </div>
     <div v-if="operation.is2xx" class="absolute right-0 top-0 pr-6">
-      <span class="px-3 py-1.5 text-gray-900 opacity-70"># {{ operations.getSelectedIndex() + 1 }}</span>
+      <span class="px-3 py-1.5 text-gray-900 opacity-70">#{{ operations.getSelectedIndex() + 1 }}</span>
     </div>
 
     <h2 class="mb-4 text-center text-2xl">{{ names[operation.component] }}</h2>

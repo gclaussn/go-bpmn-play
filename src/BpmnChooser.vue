@@ -48,8 +48,7 @@ onMounted(() => {
         <label
           class="
             px-4 py-2 text-sm text-slate-600 text-center border border-slate-300 rounded-md shadow-sm cursor-pointer
-            hover:shadow-lg hover:text-white hover:bg-slate-800 hover:border-slate-800
-            active:border-slate-800 active:text-white active:bg-slate-800
+            hover:bg-gray-50
           "
           for="bpmn-file-chooser" 
         >

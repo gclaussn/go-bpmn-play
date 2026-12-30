@@ -47,8 +47,7 @@ onMounted(() => {
       <label
         class="
           px-4 py-2.5 text-sm text-slate-600 text-center border border-slate-300 rounded-md shadow-sm cursor-pointer
-          hover:shadow-lg hover:text-white hover:bg-slate-800 hover:border-slate-800
-          active:border-slate-800 active:text-white active:bg-slate-800
+          hover:bg-gray-50
         "
         for="file-chooser"
       >
@@ -57,7 +56,7 @@ onMounted(() => {
       <input type="file" id="file-chooser" ref="file-chooser" />
     </div>
 
-    <input
+    <input v-show="fileText !== null"
       class="
         w-full px-3 py-2 border border-gray-300 rounded-md
         focus:outline-none focus:ring-2 focus:ring-blue-500

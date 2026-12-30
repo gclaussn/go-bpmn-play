@@ -36,7 +36,10 @@ function remove() {
 function getData() {
   const data = []
   for (const itemRef of itemRefs.value) {
-    data.push(itemRef.getData())
+    const itemData = itemRef.getData()
+    if (itemData) {
+      data.push(itemData)
+    }
   }
   return data.length != 0 ? data : undefined
 }
@@ -47,7 +50,7 @@ defineExpose({ getData })
 <template>
   <div class="mb-4">
     <div v-for="(item, index) in items" :key="index">
-      <span class="py-1.5 text-gray-900 opacity-70"># {{ index + 1 }}</span>
+      <span class="py-1.5 text-gray-900 opacity-70">#{{ index + 1 }}</span>
 
       <div class="pl-4">
         <ObjectProperty v-if="property.items.type == 'object'"

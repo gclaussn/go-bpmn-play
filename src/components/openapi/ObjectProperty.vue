@@ -44,50 +44,52 @@ defineExpose({ getData })
 <template>
   <div>
     <div class="mb-4" v-for="property in properties" :key="property.name">
-      <label class="block text-gray-700 mb-2" v-if="property.name">
-        <span>{{ property.name }}</span>
-        <span v-if="property.required" class="text-red-600">*</span>
-        <br />
-        <span class="text-sm" v-html="property.description" />
-      </label>
+      <div v-show="!disabled || data[property.name]">
+        <label class="block text-gray-700 mb-2" v-if="property.name">
+          <span>{{ property.name }}</span>
+          <span v-if="property.required" class="text-red-600">*</span>
+          <br />
+          <span class="text-sm" v-html="property.description" />
+        </label>
 
-      <StringProperty v-if="property.type == 'string'"
-        ref="propertyRefs"
-        :data="data[property.name] || ''"
-        :disabled="disabled"
-        :property="property"
-      />
-      <IntegerProperty v-else-if="property.type == 'integer'"
-        ref="propertyRefs"
-        :data="data[property.name] || 0"
-        :disabled="disabled"
-        :property="property"
-      />
-      <BooleanProperty v-else-if="property.type == 'boolean'"
-        ref="propertyRefs"
-        :data="data[property.name] || false"
-        :disabled="disabled"
-        :property="property"
-      />
-      <ArrayProperty v-else-if="property.type == 'array'"
-        ref="propertyRefs"
-        :data="data[property.name] || []"
-        :disabled="disabled"
-        :property="property"
-      />
-      <div class="pl-4" v-else-if="property.type == 'object'">
-        <ObjectProperty
+        <StringProperty v-if="property.type == 'string'"
           ref="propertyRefs"
-          :data="data[property.name] || {}"
+          :data="data[property.name] || ''"
           :disabled="disabled"
-          :properties="property.properties"
+          :property="property"
+        />
+        <IntegerProperty v-else-if="property.type == 'integer'"
+          ref="propertyRefs"
+          :data="data[property.name] || 0"
+          :disabled="disabled"
+          :property="property"
+        />
+        <BooleanProperty v-else-if="property.type == 'boolean'"
+          ref="propertyRefs"
+          :data="data[property.name] || false"
+          :disabled="disabled"
+          :property="property"
+        />
+        <ArrayProperty v-else-if="property.type == 'array'"
+          ref="propertyRefs"
+          :data="data[property.name] || []"
+          :disabled="disabled"
+          :property="property"
+        />
+        <div class="pl-4" v-else-if="property.type == 'object'">
+          <ObjectProperty
+            ref="propertyRefs"
+            :data="data[property.name] || {}"
+            :disabled="disabled"
+            :properties="property.properties"
+          />
+        </div>
+        <FileProperty v-if="property.type == 'file'"
+          ref="propertyRefs"
+          :data="data[property.name] || null"
+          :disabled="disabled"
         />
       </div>
-      <FileProperty v-if="property.type == 'file'"
-        ref="propertyRefs"
-        :data="data[property.name] || null"
-        :disabled="disabled"
-      />
     </div>
   </div>
 </template>

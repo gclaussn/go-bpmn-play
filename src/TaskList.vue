@@ -27,7 +27,7 @@ const stateClasses = {
   "CANCELED": ["bg-red-200", "text-red-700"],
   "CAUSED_INCIDENT": ["bg-red-200", "text-red-700"],
   "CAUSED_RETRY": ["bg-red-200", "text-red-700"],
-  "CREATED": ["bg-gray-200", "text-gray-700"],
+  "CREATED": ["bg-slate-200", "text-slate-700"],
   "DONE": ["bg-green-100", "text-green-700"],
   "DUE": ["bg-yellow-100", "text-yellow-700"],
   "LOCKED": ["bg-cyan-100", "text-cyan-700"]
